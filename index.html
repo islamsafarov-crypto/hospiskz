@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HospisKZ</title>
+<meta name="claude:search" content="HospisKZ — справочник хосписов и мест паллиативной помощи в Казахстане для родственников больных. Можно выбрать город, отфильтровать заведения, открыть карточку с адресом, телефонами и услугами и прочитать короткий путеводитель для семьи. Спокойный мобильный интерфейс в светлых и тёмно-зелёных тонах, похожий на приложение-каталог.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F4EF,#101716);--card:light-dark(#FFFFFF,#1A2422);--ink:light-dark(#1C2321,#ECEFEC);--mute:light-dark(#5A6360,#A7B2AE);--line:light-dark(#E3DED2,#2C3835);--chip:light-dark(#E8E4DA,#26302E);--acc:light-dark(#0F6B5C,#3FB59C);--accInk:light-dark(#FFFFFF,#08201B);--okBg:light-dark(#DFF1EA,#173A32);--okInk:light-dark(#0B5A4C,#8FE0CB);--warnBg:light-dark(#FBE7D6,#3D2A18);--warnInk:light-dark(#8A3F0B,#F4BE90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;font-weight:800;margin:0;line-height:1.15}
+a{color:var(--acc)}button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding:20px 16px 96px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font:800 24px Manrope,sans-serif;color:var(--acc)}
+.sub{font-size:14px;color:var(--mute)}
+.card{background:var(--card);border-radius:16px;padding:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;border:0;border-radius:12px;padding:10px 14px;background:var(--card);cursor:pointer;font-weight:600}
+.pri{background:var(--acc);color:var(--accInk)}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:500;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.tag{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.ok{background:var(--okBg);color:var(--okInk)}.warn{background:var(--warnBg);color:var(--warnInk)}
+.urgent{display:block;width:100%;text-align:left;background:var(--acc);color:var(--accInk);border:0;border-radius:18px;padding:20px;cursor:pointer}
+.urgent b{font:800 21px Manrope,sans-serif;display:block}.urgent span{font-size:15px;opacity:.9}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cat{text-align:left;border:0;background:var(--card);border-radius:14px;padding:14px;cursor:pointer;min-height:72px}
+.cat b{display:block;font-size:15px}.cat span{font-size:13px;color:var(--mute)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;flex-direction:column;gap:6px;text-align:left;border:0;background:var(--card);border-radius:16px;padding:14px;cursor:pointer;width:100%}
+.item b{font-size:16px;line-height:1.3}.meta{font-size:14px;color:var(--mute)}
+.links .lk{display:flex;justify-content:space-between;width:100%;padding:13px 14px;border:0;background:none;text-align:left;cursor:pointer;border-bottom:1px solid var(--line);min-height:48px}
+.links .lk:last-child{border-bottom:0}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px;height:48px}
+.search input{border:0;outline:0;background:none;flex:1;font-size:16px}
+select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;width:100%}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acts a{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);color:var(--ink);text-decoration:none;border-radius:14px;padding:12px 4px;font-size:13px;font-weight:600;min-height:64px;justify-content:center}
+.acts a.pri{background:var(--acc);color:var(--accInk)}
+.acts a[aria-disabled=true]{opacity:.45;pointer-events:none}
+ul.chk{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;font-size:15px}
+ul.chk li{display:flex;gap:6px}ul.chk li::before{content:"✓";color:var(--acc);font-weight:700}
+a[href^="tel:"]{white-space:nowrap}
+ol{margin:0;padding-left:20px}ol li{margin:4px 0}
+.note{font-size:13px;color:var(--mute)}
+.back{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{border:0;background:none;min-height:60px;font-size:12px;color:var(--mute);cursor:pointer}
+nav.tabs button[aria-current=page]{color:var(--acc);font-weight:700}
+.art p{margin:0 0 10px}.art h3{font-size:17px;margin:14px 0 6px}
+</style>
+<div class="app" id="app"><p class="sub">Загрузка…</p></div>
+<nav class="tabs" aria-label="Разделы">
+<button data-go="home">Главная</button>
+<button data-go="list">Список</button>
+<button data-go="guide">Путеводитель</button>
+<button data-go="fav">Избранное</button>
+</nav>
+<script>
+{
+const DATA=[
+{id:"alm-gcpp",name:"Городской центр паллиативной помощи",city:"Алматы",type:"hospice",free:"yes",age:"adult",h24:true,beds:200,addr:"ул. Байзакова, 295",phones:["+7 727 341 00 33"],email:"info@gcpp.kz",site:"https://almaty-hospis.kz/ru/",services:["Обезболивание","Круглосуточный уход","Психолог","Социальная поддержка","Геронтология","Помощь семье"],note:"Первый хоспис Казахстана (с 1999 года). 6 отделений, 200 коек.",src:"almaty-hospis.kz"},
+{id:"alm-kids",name:"Детское паллиативное отделение, Детская городская клиническая больница №2",city:"Алматы",type:"dept",free:"yes",age:"child",h24:true,addr:"",phones:[],services:["Круглосуточная помощь детям","ИВЛ и кислород","Мониторинг состояния"],note:"Первое в стране специализированное отделение для тяжелобольных детей. Адрес и телефон уточняйте в справочной больницы.",src:"gov.kz (Минздрав)"},
+{id:"almobl",name:"Больница паллиативной помощи Алматинской области",city:"Алматинская обл. (Шелек)",type:"hospice",free:"yes",age:"adult",h24:true,addr:"с. Шелек, ул. Абая, строение 1Д",phones:["+7 776 149 01 11","+7 771 408 98 47"],email:"palliativ.bolnica@mail.ru",site:"https://palliative-almobl.kz/ru/",services:["Стационар","Обезболивание","Уход"],note:"",src:"palliative-almobl.kz"},
+{id:"shym-onko",name:"Отделение паллиативной помощи, Городская больница с онкологическим центром",city:"Шымкент",type:"dept",free:"yes",age:"adult",beds:25,addr:"ул. Байтурсынова, 85А",phones:["+7 7252 39 95 02","+7 7252 36 11 13"],email:"onco-shm@mail.ru",site:"https://www.goc-shymkent.kz/ru/palliativtik-komek-korsetu-bolimshesi",services:["Обезболивание","Симптоматическое лечение","Уход"],note:"Колл-центр работает Пн–Пт 08:30–17:30.",src:"goc-shymkent.kz"},
+{id:"shym-ald",name:"Центр паллиативной помощи (ул. Алдиярова)",city:"Шымкент",type:"center",free:"ask",age:"adult",addr:"ул. Алдиярова, 60Г",phones:["+7 707 757 16 50","+7 7252 40 07 03"],services:["Сестринский уход","Перевязки"],note:"Условия и оплату уточняйте по телефону.",src:"qoldaucenter.kz, 2ГИС"},
+{id:"taraz",name:"Центр паллиативной помощи «Қамқор»",city:"Тараз",type:"hospice",free:"ask",age:"adult",h24:true,addr:"ул. Отеген батыра, 2Б",phones:["+7 7262 46 60 63","+7 777 089 41 98"],services:["Круглосуточный уход","Осмотр врача","Трёхразовое питание","Помощь в гигиене","Контроль приёма лекарств","Психолог"],note:"",src:"farm-ai.kz, qoldaucenter.kz"},
+{id:"krg",name:"Клиника «Жансая» — паллиативная помощь и сестринский уход",city:"Караганда",type:"center",free:"ask",age:"adult",addr:"ул. Ключевая, 6",phones:[],services:["Паллиативная помощь","Сестринский уход"],note:"Телефон пока не подтверждён — уточняется.",src:"Казправда, 2ГИС"},
+{id:"pvl",name:"Хоспис Павлодарской области",city:"Павлодар",type:"hospice",free:"yes",age:"both",h24:true,beds:53,addr:"ул. Ломова, 49/6",phones:["+7 708 466 79 05","+7 7182 20 88 54"],email:"bpp-pav@mail.ru",site:"https://depzdravgov.kz/content/view/121/2241",services:["Круглосуточный стационар","Выезд на дом (мобильная бригада)","Обезболивание","Помощь детям с онкогематологией"],note:"Средний срок пребывания — около 30 дней. Колл-центр: 08:00–17:00.",src:"depzdravgov.kz"},
+{id:"sem-hosp",name:"Хоспис города Семей",city:"Семей",type:"hospice",free:"yes",age:"adult",h24:true,addr:"ул. Сеченова, 1",phones:["+7 7222 44 55 24"],email:"xospis.semejvko.17@bk.ru",services:["Стационар","Обезболивание","Уход"],note:"",src:"goszakup.gov.kz, findh.org"},
+{id:"sem-priv",name:"Больница паллиативной помощи и сестринского ухода г. Семей",city:"Семей",type:"center",free:"part",age:"adult",addr:"ул. Бекена Жамакаева, 2",phones:[],services:["Паллиативная помощь","Сестринский уход"],note:"Частная больница; часть мест — по госзаказу. Телефон уточняется.",src:"zakon.kz, statsnet"},
+{id:"ukg-hosp",name:"ВКО-Хоспис",city:"Усть-Каменогорск",type:"center",free:"ask",age:"adult",h24:true,addr:"ул. Астафьева, 117/2",phones:[],services:["Круглосуточный уход"],note:"Частный хоспис. Телефон и условия уточняются.",src:"2ГИС, zakon.kz"},
+{id:"ukg-onko",name:"Отделение паллиативной помощи, ВКО Центр онкологии и хирургии",city:"Усть-Каменогорск",type:"dept",free:"yes",age:"adult",addr:"ул. Серикбаева, 1",phones:["+7 771 944 48 08"],site:"https://onko-vko.kz/ru/",services:["Паллиативная помощь","Общая терапия"],note:"",src:"onko-vko.kz"},
+{id:"sko",name:"Центр паллиативной помощи (Северо-Казахстанская обл.)",city:"Петропавловск (с. Знаменское)",type:"hospice",free:"yes",age:"adult",h24:true,beds:25,addr:"Кызылжарский р-н, с. Знаменское, ул. Ленина, 39а",phones:["+7 775 174 88 95","+7 705 610 13 84"],services:["Медицинская помощь","Психологическая помощь","Уход"],note:"Работает бесплатно в рамках ГОБМП.",src:"qyzyljartv.kz, qoldaucenter.kz"}
+];
+const TYPES={hospice:"Хоспис",dept:"Отделение при больнице",center:"Центр ухода",home:"Помощь на дому"};
+const FREE={yes:"Бесплатно по ГОБМП",part:"Частично бесплатно",ask:"Оплату уточняйте"};
+const AGE={adult:"Взрослые",child:"Дети",both:"Взрослые и дети"};
+const GUIDE=[
+{id:"ref",t:"Как получить направление",b:`<p>Паллиативная помощь в Казахстане оказывается гражданам бесплатно в рамках гарантированного объёма (ГОБМП). Начинать почти всегда нужно с поликлиники, к которой прикреплён больной.</p><h3>Шаги</h3><ol><li>Позвоните или придите к участковому врачу (терапевту) поликлиники прикрепления.</li><li>Расскажите о состоянии больного. Врач решает, нужна ли паллиативная помощь, и оформляет направление — в стационар (хоспис, отделение) или к мобильной бригаде на дом.</li><li>Подготовьте удостоверение личности больного и все выписки и заключения врачей.</li><li>Позвоните в выбранное заведение и спросите, есть ли место и когда можно приехать.</li></ol><p class="note">Порядок может отличаться в разных регионах — уточняйте в своей поликлинике.</p>`},
+{id:"vs",t:"Хоспис или помощь на дому?",b:`<h3>Стационар (хоспис, отделение)</h3><p>Круглосуточное наблюдение врачей и медсестёр, подбор обезболивания, уход. Часто больного кладут на время — например, в Павлодарском хосписе средний срок около 30 дней, — чтобы снять боль и подобрать лечение, а потом продолжить дома.</p><h3>Мобильная бригада на дому</h3><p>Врач или фельдшер и медсестра приезжают к больному домой. Такие бригады, по данным Минздрава, работают во всех регионах страны. Обращаться — через поликлинику.</p><h3>Частный центр ухода</h3><p>Обычно платный или частично платный. Условия и цены уточняйте по телефону.</p>`},
+{id:"rights",t:"Права и льготы семьи",b:`<p>Паллиативная медицинская помощь входит в гарантированный объём бесплатной медицинской помощи — платить за неё в государственном хосписе не нужно.</p><p>Если больному положена инвалидность, пособия или специальные социальные услуги (например, уход на дому), обратитесь в отдел занятости и социальных программ вашего города или в ЦОН. Хосписы часто помогают с оформлением документов.</p><p class="note">Суммы и условия пособий меняются — уточняйте в органах соцзащиты.</p>`},
+{id:"now",t:"Мне срочно нужна помощь",b:`<h3>Если жизни угрожает опасность</h3><p>Звоните в скорую: <b>103</b> или единый номер <b>112</b>.</p><h3>Если нужна паллиативная помощь</h3><ol><li>Позвоните в поликлинику прикрепления или в единый контакт-центр <b>1414</b> и попросите направление на паллиативную помощь.</li><li>Ниже — места помощи в вашем городе. Позвоните им напрямую и спросите о свободных местах.</li><li>Если в вашем городе нет хосписа, стационарную паллиативную помощь оказывают отделения при онкодиспансерах и многопрофильных больницах, а на дому — мобильные бригады.</li></ol>`}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S={view:"home",city:store.get("hk.city","all"),q:"",f:{free:false,kids:false,h24:false,type:""},id:null,art:null,fav:store.get("hk.fav",[])};
+const cities=[...new Set(DATA.map(d=>d.city))].sort((a,b)=>a.localeCompare(b,"ru"));
+const digits=p=>p.replace(/\D/g,"");
+const ico={phone:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',wa:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>',map:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>',back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',heart:f=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="${f?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`};
+function filtered(){const q=S.q.trim().toLowerCase();return DATA.filter(d=>(S.city==="all"||d.city===S.city)&&(!S.f.free||d.free==="yes")&&(!S.f.kids||d.age!=="adult")&&(!S.f.h24||d.h24)&&(!S.f.type||d.type===S.f.type)&&(!q||[d.name,d.city,d.addr,...d.services].join(" ").toLowerCase().includes(q)))}
+function citySel(){return `<label class="sub" for="city">Город</label><select id="city"><option value="all">Весь Казахстан</option>${cities.map(c=>`<option ${c===S.city?"selected":""}>${esc(c)}</option>`).join("")}</select>`}
+function seats(){return `<span class="tag">Места: уточняйте по телефону</span>`}
+function item(d){return `<button class="item" data-open="${esc(d.id)}"><b>${esc(d.name)}</b><span class="meta">${esc(TYPES[d.type])} · ${esc(d.city)}${d.h24?" · 24/7":""}</span><span class="row"><span class="tag ${d.free==="yes"?"ok":d.free==="ask"?"warn":""}">${esc(FREE[d.free])}</span>${seats()}</span></button>`}
+function home(){return `<div class="top"><div><div class="logo">HospisKZ</div><div class="sub">Паллиативная помощь в Казахстане</div></div></div>
+<div class="card warn" style="font-size:14px"><b>Бета-версия.</b> Данные уточняются — перед поездкой обязательно позвоните в заведение.</div>
+<div>${citySel()}</div>
+<button class="urgent" data-art="now"><b>Мне срочно нужна помощь</b><span>Что делать сегодня, куда звонить и ближайшие места</span></button>
+<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Поиск: хоспис, город, услуга" value="${esc(S.q)}" aria-label="Поиск"></label>
+<div class="grid2">
+<button class="cat" data-type="hospice"><b>Хосписы</b><span>Стационар</span></button>
+<button class="cat" data-type="dept"><b>Отделения</b><span>При больницах</span></button>
+<button class="cat" data-type="center"><b>Центры ухода</b><span>В т.ч. частные</span></button>
+<button class="cat" data-kids="1"><b>Для детей</b><span>Детская помощь</span></button></div>
+<h2 style="font-size:18px">Путеводитель для родных</h2>
+<div class="card links" style="padding:0">${GUIDE.filter(g=>g.id!=="now").map(g=>`<button class="lk" data-art="${g.id}">${esc(g.t)}<span style="color:var(--acc)">›</span></button>`).join("")}</div>
+<p class="note">В справочнике ${DATA.length} мест помощи в ${cities.length} городах. Данные собраны из открытых источников в декабре 2026 года и проверяются.</p>`}
+function list(){const r=filtered();const pill=(k,t)=>`<button class="pill" data-f="${k}" aria-pressed="${!!S.f[k]}">${t}</button>`;
+return `<div class="top"><h1 style="font-size:24px">${S.f.type?esc(TYPES[S.f.type]):"Все места помощи"}</h1>${S.f.type?`<button class="pill" data-clear="1">Сбросить</button>`:""}</div>
+<div>${citySel()}</div>
+<label class="search"><input id="q" type="search" placeholder="Поиск по названию или услуге" value="${esc(S.q)}" aria-label="Поиск"></label>
+<div class="row">${pill("free","Бесплатно")}${pill("h24","Круглосуточно")}${pill("kids","Для детей")}</div>
+<p class="sub" style="margin:0">Найдено: ${r.length}</p>
+<div class="list">${r.map(item).join("")||`<div class="card"><b>Ничего не нашлось</b><p class="sub">Попробуйте другой город или снимите фильтры. Если в вашем городе нет хосписа — обратитесь в поликлинику: мобильные бригады паллиативной помощи работают во всех регионах.</p></div>`}</div>`}
+function detail(){const d=DATA.find(x=>x.id===S.id);if(!d)return list();const fav=S.fav.includes(d.id);const p=d.phones[0];const mob=d.phones.find(x=>/^77\d{9}$/.test(digits(x)));
+const route=`https://2gis.kz/search/${encodeURIComponent((d.addr||d.name)+" "+d.city.replace(/\s*\(.*\)/,""))}`;
+return `<div class="top"><button class="btn back" data-dback="1" aria-label="Назад">${ico.back}</button><button class="btn back" data-fav="${esc(d.id)}" aria-label="${fav?"Убрать из избранного":"В избранное"}" aria-pressed="${fav}" style="color:${fav?"var(--acc)":"inherit"}">${ico.heart(fav)}</button></div>
+<div><h1 style="font-size:24px">${esc(d.name)}</h1><p class="sub" style="margin:6px 0 8px">${esc(TYPES[d.type])} · ${esc(d.city)} · ${esc(AGE[d.age])}</p>
+<div class="row"><span class="tag">${esc(FREE[d.free])}</span>${d.h24?`<span class="tag">Круглосуточно</span>`:""}${d.beds?`<span class="tag">${d.beds} коек</span>`:""}</div></div>
+<div class="card" style="background:var(--chip)"><b>Свободные места: уточняйте по телефону</b><div class="sub">Скоро заведения смогут сами отмечать наличие мест.</div></div>
+<div class="acts"><a class="pri" href="${p?"tel:+"+digits(p):"#"}" ${p?"":'aria-disabled="true"'}>${ico.phone}Позвонить</a><a href="${mob?"https://wa.me/"+digits(mob):"#"}" ${mob?"":'aria-disabled="true"'}>${ico.wa}WhatsApp</a><a href="${route}" target="_blank" rel="noopener">${ico.map}Маршрут</a></div>
+<div class="card"><h3 style="font-size:16px;margin-bottom:8px">Контакты</h3>
+<p style="margin:0 0 6px"><span class="sub">Адрес:</span> ${esc(d.addr||"уточняется")}${d.addr?", "+esc(d.city):""}</p>
+<p style="margin:0 0 6px"><span class="sub">Телефон:</span> ${d.phones.length?d.phones.map(x=>`<a href="tel:+${digits(x)}">${esc(x)}</a>`).join(", "):"уточняется"}</p>
+${d.email?`<p style="margin:0 0 6px"><span class="sub">Эл. почта:</span> ${esc(d.email)}</p>`:""}
+${d.site?`<p style="margin:0"><a href="${esc(d.site)}" target="_blank" rel="noopener">Сайт заведения</a></p>`:""}</div>
+<div class="card"><h3 style="font-size:16px;margin-bottom:8px">Как сюда попасть</h3><ol style="font-size:15px"><li>Направление от врача поликлиники по месту прикрепления</li><li>Удостоверение личности больного</li><li>Выписки и заключения врачей</li><li>Перед поездкой позвоните и уточните наличие мест</li></ol></div>
+<div class="card"><h3 style="font-size:16px;margin-bottom:8px">Услуги</h3><ul class="chk">${d.services.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>
+${d.note?`<p class="sub" style="margin:0">${esc(d.note)}</p>`:""}
+<p class="note">Источник: ${esc(d.src)}. Нашли ошибку? Сообщите нам — исправим.</p>`}
+function guide(){if(S.art){const g=GUIDE.find(x=>x.id===S.art);const extra=g.id==="now"?`<h2 style="font-size:18px;margin-top:6px">Места помощи: ${S.city==="all"?"весь Казахстан":esc(S.city)}</h2>${citySel()}<div class="list">${DATA.filter(d=>S.city==="all"||d.city===S.city).map(item).join("")}</div>`:"";
+return `<div class="top"><button class="btn back" data-back="1" aria-label="Назад">${ico.back}</button></div><h1 style="font-size:24px">${esc(g.t)}</h1><div class="card art">${g.b}</div>${extra}`}
+return `<h1 style="font-size:24px">Путеводитель для родных</h1><div class="card links" style="padding:0">${GUIDE.map(g=>`<button class="lk" data-art="${g.id}">${esc(g.t)}<span style="color:var(--acc)">›</span></button>`).join("")}</div><p class="note">Это общая справка, а не медицинская консультация. Решения о лечении принимает врач.</p>`}
+function fav(){const r=DATA.filter(d=>S.fav.includes(d.id));return `<h1 style="font-size:24px">Избранное</h1>${r.length?`<div class="list">${r.map(item).join("")}</div>`:`<div class="card sub">Нажмите на сердечко в карточке заведения, чтобы сохранить его здесь.</div>`}`}
+let prev="home";
+function render(keepFocus){const v=S.view;$("#app").innerHTML=v==="home"?home():v==="list"?list():v==="detail"?detail():v==="guide"?guide():fav();
+document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===(v==="detail"?"list":v)?"page":"false"));
+if(keepFocus){const q=$("#q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}else scrollTo(0,0)}
+function go(v){if(v!=="detail")prev=v;S.view=v;if(v==="guide"&&!S.artKeep)S.art=null;S.artKeep=false;render()}
+document.addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t)return;const ds=t.dataset;
+if(ds.go){go(ds.go)}
+else if(ds.open){S.id=ds.open;go("detail")}
+else if(ds.art){if(S.view!=="guide")S.from=S.view;S.art=ds.art;S.artKeep=true;go("guide")}
+else if(ds.dback){S.artKeep=true;go(prev)}
+else if(ds.back){S.art=null;go(S.from||"home");S.from=null}
+else if(ds.type){S.f.type=ds.type;S.f.kids=false;go("list")}
+else if(ds.kids){S.f.type="";S.f.kids=true;go("list")}
+else if(ds.clear){S.f.type="";render()}
+else if(ds.f){S.f[ds.f]=!S.f[ds.f];render()}
+else if(ds.fav){const i=S.fav.indexOf(ds.fav);i<0?S.fav.push(ds.fav):S.fav.splice(i,1);store.set("hk.fav",S.fav);render()}});
+document.addEventListener("change",e=>{if(e.target.id==="city"){S.city=e.target.value;store.set("hk.city",S.city);render()}});
+document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;if(S.view==="home"&&S.q){S.view="list"}render(true)}});
+render();
+}
+</script>
+</body>
+</html>
