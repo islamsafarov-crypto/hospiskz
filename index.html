@@ -18,6 +18,7 @@ a{color:var(--acc)}button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* в приложении: как в обычном приложении — без выделения текста и меню при долгом нажатии (кроме полей ввода и контактов) */
 html.app *{-webkit-touch-callout:none;touch-action:manipulation}
+html.app .beta{display:none}
 html.app body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html.app img,html.app svg,html.app a{-webkit-user-drag:none}
 html.app input,html.app .sel,html.app .sel *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
@@ -93,7 +94,7 @@ function citySel(){return `<label class="sub" for="city">Город</label><sele
 function seats(){return `<span class="tag">Места: уточняйте по телефону</span>`}
 function item(d){return `<button class="item" data-open="${esc(d.id)}"><b>${esc(d.name)}</b><span class="meta">${esc(TYPES[d.type])} · ${esc(d.city)}${d.h24?" · 24/7":""}</span><span class="row"><span class="tag ${d.free==="yes"?"ok":d.free==="ask"?"warn":""}">${esc(FREE[d.free])}</span>${seats()}</span></button>`}
 function home(){return `<div class="top"><div><div class="logo">HospisKZ</div><div class="sub">Паллиативная помощь в Казахстане</div></div></div>
-<div class="card warn" style="font-size:14px"><b>Бета-версия.</b> Данные уточняются — перед поездкой обязательно позвоните в заведение.</div>
+<div class="card warn beta" style="font-size:14px"><b>Бета-версия.</b> Данные уточняются — перед поездкой обязательно позвоните в заведение.</div>
 <div>${citySel()}</div>
 <button class="urgent" data-art="now"><b>Мне срочно нужна помощь</b><span>Что делать сегодня, куда звонить и ближайшие места</span></button>
 <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Поиск: хоспис, город, услуга" value="${esc(S.q)}" aria-label="Поиск"></label>
