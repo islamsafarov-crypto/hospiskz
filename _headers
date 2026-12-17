@@ -1,3 +1,5 @@
 /data.json
   Access-Control-Allow-Origin: *
   Cache-Control: no-cache
+/store/*
+  Access-Control-Allow-Origin: *
