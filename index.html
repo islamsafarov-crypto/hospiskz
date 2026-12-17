@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HospisKZ</title>
+<script>if(location.protocol==="capacitor:"){document.documentElement.classList.add("app");document.querySelector("meta[name=viewport]").content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"}</script>
 <meta name="claude:search" content="HospisKZ — справочник хосписов и мест паллиативной помощи в Казахстане для родственников больных. Можно выбрать город, отфильтровать заведения, открыть карточку с адресом, телефонами и услугами и прочитать короткий путеводитель для семьи. Спокойный мобильный интерфейс в светлых и тёмно-зелёных тонах, похожий на приложение-каталог.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
@@ -15,6 +16,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 h1,h2,h3{font-family:Manrope,Inter,sans-serif;font-weight:800;margin:0;line-height:1.15}
 a{color:var(--acc)}button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* в приложении: как в обычном приложении — без выделения текста и меню при долгом нажатии (кроме полей ввода и контактов) */
+html.app *{-webkit-touch-callout:none;touch-action:manipulation}
+html.app body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html.app img,html.app svg,html.app a{-webkit-user-drag:none}
+html.app input,html.app .sel,html.app .sel *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -113,7 +119,7 @@ return `<div class="top"><button class="btn back" data-dback="1" aria-label="Н�
 <div class="row"><span class="tag">${esc(FREE[d.free])}</span>${d.h24?`<span class="tag">Круглосуточно</span>`:""}${d.beds?`<span class="tag">${d.beds} коек</span>`:""}</div></div>
 <div class="card" style="background:var(--chip)"><b>Свободные места: уточняйте по телефону</b><div class="sub">Скоро заведения смогут сами отмечать наличие мест.</div></div>
 <div class="acts"><a class="pri" href="${p?"tel:+"+digits(p):"#"}" ${p?"":'aria-disabled="true"'}>${ico.phone}Позвонить</a><a href="${mob?"https://wa.me/"+digits(mob):"#"}" ${mob?"":'aria-disabled="true"'}>${ico.wa}WhatsApp</a><a href="${route}" target="_blank" rel="noopener">${ico.map}Маршрут</a></div>
-<div class="card"><h3 style="font-size:16px;margin-bottom:8px">Контакты</h3>
+<div class="card sel"><h3 style="font-size:16px;margin-bottom:8px">Контакты</h3>
 <p style="margin:0 0 6px"><span class="sub">Адрес:</span> ${esc(d.addr||"уточняется")}${d.addr?", "+esc(d.city):""}</p>
 <p style="margin:0 0 6px"><span class="sub">Телефон:</span> ${d.phones.length?d.phones.map(x=>`<a href="tel:+${digits(x)}">${esc(x)}</a>`).join(", "):"уточняется"}</p>
 ${d.email?`<p style="margin:0 0 6px"><span class="sub">Эл. почта:</span> ${esc(d.email)}</p>`:""}
@@ -149,6 +155,7 @@ document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;i
 function use(j){DATA=j.places||[];GUIDE=j.guide||[];UPD=(j.updated||"").split("-").reverse().join(".");cities=[...new Set(DATA.map(d=>d.city))].sort((a,b)=>a.localeCompare(b,"ru"))}
 const cached=store.get("hk.data",null);if(cached){use(cached);render()}
 const APP=location.protocol==="capacitor:";
+if(APP){document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,.sel"))e.preventDefault()});["gesturestart","gesturechange","gestureend"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}))}
 const get=u=>fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()});
 (APP?get("https://hospiskz.pages.dev/data.json").catch(()=>cached?Promise.reject(0):get("data.json")):get("data.json")).then(j=>{use(j);store.set("hk.data",j);render(document.activeElement&&document.activeElement.id==="q")}).catch(()=>{if(!cached)$("#app").innerHTML=`<div class="card"><b>Не удалось загрузить данные</b><p class="sub">Проверьте интернет и обновите страницу.</p></div>`});
 }
