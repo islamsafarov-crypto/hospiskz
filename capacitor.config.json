@@ -1,0 +1,9 @@
+{
+  "appId": "kz.hospiskz.app",
+  "appName": "HospisKZ",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#F6F4EF"
+  }
+}
