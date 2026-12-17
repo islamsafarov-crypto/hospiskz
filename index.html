@@ -132,7 +132,7 @@ function guide(){if(S.art){const g=GUIDE.find(x=>x.id===S.art);const extra=g.id=
 return `<div class="top"><button class="btn back" data-back="1" aria-label="Назад">${ico.back}</button></div><h1 style="font-size:24px">${esc(g.t)}</h1><div class="card art">${g.b}</div>${extra}`}
 return `<h1 style="font-size:24px">Путеводитель для родных</h1><div class="card links" style="padding:0">${GUIDE.map(g=>`<button class="lk" data-art="${g.id}">${esc(g.t)}<span style="color:var(--acc)">›</span></button>`).join("")}</div><p class="note">Это общая справка, а не медицинская консультация. Решения о лечении принимает врач.</p>`}
 function fav(){const r=DATA.filter(d=>S.fav.includes(d.id));return `<h1 style="font-size:24px">Избранное</h1>${r.length?`<div class="list">${r.map(item).join("")}</div>`:`<div class="card sub">Нажмите на сердечко в карточке заведения, чтобы сохранить его здесь.</div>`}`}
-const FOOT=`<footer class="foot">Создатель сайта — Ислам Сафаров, по поручению Частного фонда «TauKhan»</footer>`;
+const FOOT=`<footer class="foot">Создатель сайта — Ислам Сафаров, по поручению Частного фонда «TauKhan»<br><a href="privacy.html" style="color:inherit">Политика конфиденциальности</a></footer>`;
 let prev="home";
 function render(keepFocus){const v=S.view;$("#app").innerHTML=(v==="home"?home():v==="list"?list():v==="detail"?detail():v==="guide"?guide():fav())+FOOT;
 document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===(v==="detail"?"list":v)?"page":"false"));
